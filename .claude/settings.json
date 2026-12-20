@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "[Console]::InputEncoding = [Text.Encoding]::UTF8; $f = ([Console]::In.ReadToEnd() | ConvertFrom-Json).tool_input.file_path; if ($f -like '*.dart') { dart format $f }",
+            "timeout": 60,
+            "statusMessage": "dart format"
+          }
+        ]
+      }
+    ]
+  }
+}

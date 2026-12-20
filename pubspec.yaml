@@ -1,0 +1,33 @@
+name: kito_app_review
+description: "Show the Google Play in-app review prompt at the right moment, with configurable rules and strict Play Store policy compliance."
+version: 0.0.1
+homepage: https://github.com/ValereCode/kito_app_review
+repository: https://github.com/ValereCode/kito_app_review
+issue_tracker: https://github.com/ValereCode/kito_app_review/issues
+topics:
+  - review
+  - rating
+  - in-app-review
+  - google-play
+  - android
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.1.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.kito.kito_app_review
+        pluginClass: KitoAppReviewPlugin
