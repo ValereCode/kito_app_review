@@ -1,3 +1,4 @@
+import 'package:kito_app_review_example/diagnostic_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -7,7 +8,10 @@ void main() {
 /// The kito_app_review demo app.
 class DemoApp extends StatelessWidget {
   /// Creates the demo app.
-  const DemoApp({super.key});
+  const DemoApp({super.key, this.home = const DiagnosticScreen()});
+
+  /// The first screen.
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -19,32 +23,7 @@ class DemoApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
-      home: const DemoScreen(),
-    );
-  }
-}
-
-/// The only screen of the demo, with a placeholder for the debug panel.
-class DemoScreen extends StatelessWidget {
-  /// Creates the demo screen.
-  const DemoScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('kito_app_review — démo')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-          Card(
-            child: ListTile(
-              enabled: false,
-              leading: Icon(Icons.bug_report_outlined),
-              title: Text('Panneau de debug — bientôt'),
-            ),
-          ),
-        ],
-      ),
+      home: home,
     );
   }
 }
