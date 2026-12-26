@@ -35,7 +35,7 @@ void main() {
     );
     await pumpScreen(tester, engine);
 
-    expect(find.textContaining('ne jamais déclencher'), findsOneWidget);
+    expect(find.textContaining('never trigger the review'), findsOneWidget);
     for (final value in ['false', '1.2.3', '42', '—']) {
       expect(find.text(value), findsOneWidget);
     }
@@ -52,14 +52,14 @@ void main() {
     final engine = FakeReviewEngine();
     await pumpScreen(tester, engine);
 
-    await tapButton(tester, 'Ouvrir la fiche Play Store');
+    await tapButton(tester, 'Open the Play Store listing');
     expect(find.text('09:05:07  openStoreListing → true'), findsOneWidget);
 
-    await tapButton(tester, 'Lancer le flux natif (diagnostic)');
+    await tapButton(tester, 'Run the native flow (diagnostics)');
     expect(
       find.text(
         '09:05:07  requestReview → '
-        'flux terminé (affichage de la carte inconnu)',
+        'flow finished (card display unknown)',
       ),
       findsOneWidget,
     );
@@ -76,10 +76,10 @@ void main() {
     );
     await pumpScreen(tester, engine);
 
-    await tapButton(tester, 'Lancer le flux natif (diagnostic)');
+    await tapButton(tester, 'Run the native flow (diagnostics)');
 
     expect(
-      find.text('09:05:07  requestReview → erreur review_flow_failed (boom)'),
+      find.text('09:05:07  requestReview → error review_flow_failed (boom)'),
       findsOneWidget,
     );
   });

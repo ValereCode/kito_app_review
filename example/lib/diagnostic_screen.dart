@@ -57,7 +57,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
       value = await call();
       result = success ?? '$value';
     } on ReviewEngineException catch (e) {
-      result = 'erreur ${e.code.code} (${e.message})';
+      result = 'error ${e.code.code} (${e.message})';
     }
     if (mounted) {
       final time = widget.now().toIso8601String().substring(11, 19);
@@ -70,7 +70,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   Widget build(BuildContext context) {
     final info = _appInfo;
     return Scaffold(
-      appBar: AppBar(title: const Text('Diagnostic natif')),
+      appBar: AppBar(title: const Text('Native diagnostics')),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,22 +91,19 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
                       'openStoreListing',
                       widget.engine.openStoreListing,
                     ),
-                    child: const Text('Ouvrir la fiche Play Store'),
+                    child: const Text('Open the Play Store listing'),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: () => _call(
                       'requestReview',
                       widget.engine.requestReview,
-                      success: 'flux terminé (affichage de la carte inconnu)',
+                      success: 'flow finished (card display unknown)',
                     ),
-                    child: const Text('Lancer le flux natif (diagnostic)'),
+                    child: const Text('Run the native flow (diagnostics)'),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    'Journal',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                  Text('Log', style: Theme.of(context).textTheme.titleMedium),
                   for (final line in _log)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -133,10 +130,10 @@ class _Warning extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'Diagnostic développeur. Dans une vraie app, ne jamais déclencher la '
-          'notation depuis un bouton (règle Google Play) : utiliser '
-          '`requestIfEligible()` à un moment du parcours, et '
-          '`openStoreListing()` pour un bouton.',
+          'Developer diagnostics. In a real app, never trigger the review '
+          'from a button (Google Play policy): call `requestIfEligible()` at '
+          'a point in the user journey, and `openStoreListing()` for a '
+          'button.',
           style: TextStyle(color: colors.onErrorContainer),
         ),
       ),

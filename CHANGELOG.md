@@ -1,15 +1,15 @@
 ## 0.1.0
 
-Première version publique.
+First public release.
 
-- `KitoAppReview` : `init`, `logEvent`, `requestIfEligible`, `checkEligibility`, `suppressFor`, `openStoreListing`, `events`, `state` et `reset`. Aucune méthode ne lève d'exception.
-- `ReviewRules` : lancements, jours depuis l'installation, événements significatifs, délai entre demandes, plafonds par version et au total, une demande par session.
-- Résultats typés (`ReviewOutcome`) et flux d'événements (`ReviewEvent`) pour l'analytique.
-- État conservé avec `shared_preferences`, ou avec ton propre `ReviewStateStore`. Un état illisible repart de zéro.
-- Une demande qui échoue ne compte pas.
-- `ReviewDebug` : ignorer les règles (sans effet en release) et écrire les événements dans la console.
-- En debug, une erreur est signalée si `requestIfEligible()` est appelée moins d'une seconde après un tap.
-- Pont natif Android en Kotlin : disponibilité, infos de l'app, carte de notation Google Play et fiche du Play Store.
-- Règle R8 fournie avec le plugin : sans elle, `review-ktx` 2.0.2 fait échouer les builds release.
-- `package:kito_app_review/testing.dart` : `FakeReviewEngine`, `MemoryReviewStateStore` et `FakeReviewClock`, pour les tests des apps.
-- App d'exemple avec un panneau de debug.
+- `KitoAppReview`: `init`, `logEvent`, `requestIfEligible`, `checkEligibility`, `suppressFor`, `openStoreListing`, `events`, `state` and `reset`. No method throws.
+- `ReviewRules`: launches, days since install, significant events, delay between requests, per-version and total caps, one request per session.
+- Typed outcomes (`ReviewOutcome`) and an event stream (`ReviewEvent`) for analytics.
+- State stored with `shared_preferences`, or with your own `ReviewStateStore`. An unreadable state starts again from zero.
+- A failed request does not count.
+- `ReviewDebug`: ignore the rules (no effect in release) and write events to the console.
+- In debug, an error is reported if `requestIfEligible()` is called less than a second after a tap.
+- Android native bridge in Kotlin: availability, app info, Google Play review card and Play Store listing.
+- R8 rule shipped with the plugin: without it, `review-ktx` 2.0.2 breaks release builds.
+- `package:kito_app_review/testing.dart`: `FakeReviewEngine`, `MemoryReviewStateStore` and `FakeReviewClock`, for app tests.
+- Example app with a debug panel.

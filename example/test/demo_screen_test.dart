@@ -33,7 +33,7 @@ void main() {
 
   /// Taps export and lets the fake export finish, as the clock moves on.
   Future<void> export(WidgetTester tester) async {
-    await tester.tap(find.text('Exporter une photo'));
+    await tester.tap(find.text('Export a photo'));
     await tester.pump();
     clock.advance(exportDuration);
     await tester.pump(exportDuration);
@@ -46,18 +46,18 @@ void main() {
   testWidgets('asks after the second export, not on a tap', (tester) async {
     // A second launch: `init()` counted it.
     await pumpDemo(tester, saved: const ReviewState(launchCount: 1));
-    expect(find.text('Pas éligible :'), findsOneWidget);
-    expect(find.text('• pas assez d’événements significatifs'), findsOneWidget);
+    expect(find.text('Not eligible:'), findsOneWidget);
+    expect(find.text('• not enough significant events'), findsOneWidget);
 
     await export(tester);
     expect(requests(), 0);
-    expect(find.text('Photos exportées : 1'), findsOneWidget);
-    expect(find.textContaining('demande refusée'), findsOneWidget);
+    expect(find.text('Photos exported: 1'), findsOneWidget);
+    expect(find.textContaining('request refused'), findsOneWidget);
 
     await export(tester);
     expect(requests(), 1);
     expect(
-      find.textContaining('demande envoyée au Play Store'),
+      find.textContaining('request sent to the Play Store'),
       findsOneWidget,
     );
     // No debug error: the request did not follow a tap.
@@ -67,7 +67,7 @@ void main() {
   testWidgets('the rate button opens the store listing only', (tester) async {
     await pumpDemo(tester);
 
-    await tester.tap(find.text('Noter l’app'));
+    await tester.tap(find.text('Rate the app'));
     await tester.pump();
 
     expect(engine.calls.last, ReviewEngineCall.openStoreListing);
@@ -76,21 +76,21 @@ void main() {
 
   testWidgets('the debug buttons change the state', (tester) async {
     await pumpDemo(tester);
-    final events = find.text('Ajouter un événement');
+    final events = find.text('Add an event');
 
     await tester.tap(events);
     await tester.pump();
     expect(review.state.significantEvents, 1);
-    expect(find.textContaining('événement « debug »'), findsOneWidget);
+    expect(find.textContaining('event "debug"'), findsOneWidget);
 
-    await tester.tap(find.text('Suspendre 1 jour'));
+    await tester.tap(find.text('Pause for 1 day'));
     await tester.pump();
-    expect(find.text('• demandes suspendues'), findsOneWidget);
+    expect(find.text('• requests paused'), findsOneWidget);
 
-    await tester.tap(find.text('Tout réinitialiser'));
+    await tester.tap(find.text('Reset everything'));
     await tester.pump();
     expect(review.state, const ReviewState());
-    expect(find.text('• demandes suspendues'), findsNothing);
+    expect(find.text('• requests paused'), findsNothing);
   });
 
   test('every reason and every event has a description', () {
@@ -108,6 +108,10 @@ void main() {
     ];
     final descriptions = events.map(describeEvent).toSet();
     expect(descriptions, hasLength(events.length));
-    expect(descriptions.join(), isNot(contains('affichée')));
+    // No description claims that the card appeared or that the user rated.
+    expect(
+      descriptions.join(),
+      isNot(contains(RegExp(r'\b(shown|appeared|displayed|rated|reviewed)\b'))),
+    );
   });
 }

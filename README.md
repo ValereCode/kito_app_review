@@ -2,25 +2,25 @@
 
 [![pub package](https://img.shields.io/pub/v/kito_app_review.svg)](https://pub.dev/packages/kito_app_review)
 
-Affiche la carte de notation Google Play au bon moment, selon des règles configurables, en respectant strictement les consignes de Google.
+Shows the Google Play in-app review card at the right moment, under configurable rules, in strict compliance with Google's guidelines.
 
-**Android uniquement.** iOS est prévu, mais pas encore livré.
+**Android only.** iOS is planned but not shipped yet.
 
-> ### Ce que ce plugin ne fera jamais
+> ### What this plugin will never do
 >
-> - **Poser une question avant ou pendant la carte** (« Vous aimez l'app ? », « Noteriez-vous 5 étoiles ? »). Google l'interdit.
-> - **Filtrer les utilisateurs satisfaits** pour ne montrer la carte qu'à eux. Aucune API ne le permet.
-> - **Déclencher la carte depuis un bouton.** Le quota de Google est peut-être déjà atteint, et le bouton ne ferait alors rien. Un bouton « Noter l'app » doit ouvrir la fiche Play Store.
+> - **Ask a question before or during the card** ("Do you like the app?", "Would you give us 5 stars?"). Google forbids it.
+> - **Filter for happy users** so that only they see the card. No API allows it.
+> - **Trigger the card from a button.** Google's quota may already be reached, and the button would then do nothing. A "Rate the app" button must open the Play Store listing.
 >
-> Voir les [consignes officielles de Google](https://developer.android.com/guide/playcore/in-app-review).
+> See [Google's official guidelines](https://developer.android.com/guide/playcore/in-app-review).
 
-## Fonctionnalités
+## Features
 
-- Carte de notation Google Play, via l'API Play In-App Review et un code Kotlin propre au plugin.
-- Ouverture de la fiche Play Store, pour un bouton « Noter l'app ».
-- Règles prudentes et configurables : lancements, jours depuis l'installation, moments positifs, délai entre deux demandes, plafonds.
-- Résultats typés, et un flux d'événements pour l'analytique.
-- Aucune dépendance en dehors de `shared_preferences`.
+- Google Play review card, through the Play In-App Review API and the plugin's own Kotlin code.
+- Opens the Play Store listing, for a "Rate the app" button.
+- Conservative, configurable rules: launches, days since install, positive moments, delay between requests, caps.
+- Typed outcomes, and an event stream for analytics.
+- No dependency other than `shared_preferences`.
 
 ## Installation
 
@@ -29,49 +29,49 @@ dependencies:
   kito_app_review: ^0.1.0
 ```
 
-L'app doit utiliser :
+Your app needs:
 
-- Flutter 3.50 ou plus ;
-- Android Gradle Plugin 9 ou plus, avec le Kotlin intégré (`android.builtInKotlin=true`) ;
-- Java 17 et `minSdk` 24 ou plus.
+- Flutter 3.50 or later;
+- Android Gradle Plugin 9 or later, with built-in Kotlin (`android.builtInKotlin=true`);
+- Java 17 and `minSdk` 24 or later.
 
-## Utilisation
+## Usage
 
-Trois appels suffisent. Le plugin décide seul s'il est temps de demander.
+Three calls are enough. The plugin decides on its own whether it is time to ask.
 
 ```dart
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Au démarrage : charge l'état et compte un lancement.
+  // At startup: loads the state and counts a launch.
   await KitoAppReview.instance.init();
   runApp(const MyApp());
 }
 
-// Après un moment positif : export réussi, niveau terminé…
+// After a positive moment: a successful export, a finished level…
 KitoAppReview.instance.logEvent('export_success');
 
-// À un moment calme du parcours, jamais sur un bouton.
+// At a quiet point in the flow, never on a button.
 final outcome = await KitoAppReview.instance.requestIfEligible();
 ```
 
-Quel que soit le résultat, l'app continue normalement et n'affiche rien à ce sujet. Aucune méthode ne lève d'exception.
+Whatever the outcome, the app carries on normally and shows nothing about it. No method throws.
 
-### Bouton « Noter l'app »
+### "Rate the app" button
 
-Un bouton ouvre la fiche Play Store. Il ne lance jamais la carte de notation.
+A button opens the Play Store listing. It never launches the review card.
 
 ```dart
 TextButton(
   onPressed: KitoAppReview.instance.openStoreListing,
-  child: const Text("Noter l'app"),
+  child: const Text('Rate the app'),
 )
 ```
 
-En debug, une erreur est signalée dans la console si `requestIfEligible()` est appelée moins d'une seconde après un tap.
+In debug, an error is reported in the console if `requestIfEligible()` is called less than a second after a tap.
 
-## Règles
+## Rules
 
-Une demande part seulement si toutes les conditions sont vraies. Les valeurs par défaut sont volontairement prudentes.
+A request goes out only if every condition holds. The defaults are deliberately conservative.
 
 ```dart
 await KitoAppReview.instance.init(
@@ -86,48 +86,48 @@ await KitoAppReview.instance.init(
 );
 ```
 
-| Condition | Défaut | Raison du refus |
+| Condition | Default | Refusal reason |
 | --- | --- | --- |
-| `init()` a été appelé | — | `notInitialized` |
-| Aucune pause en cours (`suppressFor`) | — | `suppressed` |
-| Aucune demande dans cette session | 1 par session | `alreadyRequestedThisSession` |
-| Lancements ≥ `minLaunches` | 5 | `tooFewLaunches` |
-| Jours depuis l'installation ≥ `minDaysSinceInstall` | 3 | `tooFewDaysSinceInstall` |
-| Événements depuis la dernière demande ≥ `minSignificantEvents` | 3 | `tooFewSignificantEvents` |
-| Temps depuis la dernière demande ≥ `cooldown` | 30 jours | `cooldownActive` |
-| Demandes pour cette version < `maxRequestsPerVersion` | 1 | `versionCapReached` |
-| Demandes au total < `maxRequestsTotal` | 4 | `totalCapReached` |
+| `init()` was called | — | `notInitialized` |
+| No pause in progress (`suppressFor`) | — | `suppressed` |
+| No request yet in this session | 1 per session | `alreadyRequestedThisSession` |
+| Launches ≥ `minLaunches` | 5 | `tooFewLaunches` |
+| Days since install ≥ `minDaysSinceInstall` | 3 | `tooFewDaysSinceInstall` |
+| Events since the last request ≥ `minSignificantEvents` | 3 | `tooFewSignificantEvents` |
+| Time since the last request ≥ `cooldown` | 30 days | `cooldownActive` |
+| Requests for this version < `maxRequestsPerVersion` | 1 | `versionCapReached` |
+| Total requests < `maxRequestsTotal` | 4 | `totalCapReached` |
 
-À savoir :
+Good to know:
 
-- Un lancement est un appel à `init()` par processus. Un retour d'arrière-plan ne compte pas.
-- Les événements repartent de zéro après chaque demande envoyée.
-- La version est le `versionName` de l'app, ou son `versionCode` s'il est vide.
-- Une demande qui échoue ne compte pas : les règles en autorisent une autre.
-- `checkEligibility()` donne toutes les raisons de refus, sans rien envoyer.
+- A launch is one call to `init()` per process. Coming back from the background does not count.
+- Events start again from zero after each request sent.
+- The version is the app's `versionName`, or its `versionCode` if the name is empty.
+- A failed request does not count: the rules allow another one.
+- `checkEligibility()` returns every refusal reason, without sending anything.
 
-### Suspendre les demandes
+### Pausing requests
 
-Après une erreur ou un moment négatif, bloque toute demande pendant un temps. Une pause plus longue déjà en cours est conservée.
+After an error or a negative moment, block every request for a while. A longer pause already in progress is kept.
 
 ```dart
 KitoAppReview.instance.suppressFor(const Duration(days: 7));
 ```
 
-## Résultats
+## Outcomes
 
-`requestIfEligible()` renvoie un `ReviewOutcome`. Google ne dit jamais si la carte s'est affichée, ni si l'utilisateur a laissé un avis : aucun résultat ne le prétend.
+`requestIfEligible()` returns a `ReviewOutcome`. Google never tells whether the card appeared or whether the user left a review, so no outcome claims either.
 
-| Résultat | Signification |
+| Outcome | Meaning |
 | --- | --- |
-| `ReviewRequested` | La demande a été envoyée au Play Store. |
-| `ReviewNotEligible(reasons)` | Les règles refusent la demande, pour toutes ces raisons. |
-| `ReviewUnavailable(reason)` | Les règles l'acceptent, mais l'appareil ne le permet pas : `noStore`, `notInstalledFromStore` ou `noActivity`. |
-| `ReviewFailed(error)` | Le Play Store a renvoyé une erreur. |
+| `ReviewRequested` | The request was sent to the Play Store. |
+| `ReviewNotEligible(reasons)` | The rules refuse the request, for all of these reasons. |
+| `ReviewUnavailable(reason)` | The rules allow it, but the device does not: `noStore`, `notInstalledFromStore` or `noActivity`. |
+| `ReviewFailed(error)` | The Play Store returned an error. |
 
-## Événements
+## Events
 
-`events` décrit tout ce que fait le plugin, pour l'analytique. Abonne-toi avant `init()` pour ne rien manquer.
+`events` describes everything the plugin does, for analytics. Subscribe before `init()` so you miss nothing.
 
 ```dart
 KitoAppReview.instance.events.listen((event) {
@@ -142,16 +142,16 @@ KitoAppReview.instance.events.listen((event) {
 });
 ```
 
-| Événement | Quand |
+| Event | When |
 | --- | --- |
-| `ReviewLaunchCounted` | `init()` a compté un lancement. |
-| `ReviewSignificantEventLogged` | `logEvent()` a compté un moment positif. |
-| `ReviewRequestSent` | Une demande a été envoyée au Play Store. |
-| `ReviewRequestRefused` | Les règles ont refusé une demande. |
-| `ReviewRequestUnavailable` | L'appareil ne permet pas la demande. |
-| `ReviewErrorOccurred` | Quelque chose a échoué ; le plugin continue. |
+| `ReviewLaunchCounted` | `init()` counted a launch. |
+| `ReviewSignificantEventLogged` | `logEvent()` counted a positive moment. |
+| `ReviewRequestSent` | A request was sent to the Play Store. |
+| `ReviewRequestRefused` | The rules refused a request. |
+| `ReviewRequestUnavailable` | The device does not allow the request. |
+| `ReviewErrorOccurred` | Something failed; the plugin carries on. |
 
-## Mode debug
+## Debug mode
 
 ```dart
 await KitoAppReview.instance.init(
@@ -159,25 +159,25 @@ await KitoAppReview.instance.init(
 );
 ```
 
-- `forceEligible` ignore les règles, mais pas le quota de Google. Il est sans effet en release.
-- `logToConsole` écrit chaque événement dans la console.
-- `state` donne l'état conservé, et `reset()` remet tout à zéro.
+- `forceEligible` ignores the rules, but not Google's quota. It has no effect in release.
+- `logToConsole` writes each event to the console.
+- `state` returns the stored state, and `reset()` clears everything.
 
-L'[app d'exemple](example/lib/main.dart) a un panneau de debug : état, raisons de refus et journal des événements.
+The [example app](example/lib/main.dart) has a debug panel: state, refusal reasons and an event log.
 
-## Stockage
+## Storage
 
-L'état tient dans une seule clé `shared_preferences`, `kito_app_review.v1`. Pour utiliser le stockage de ton app, implémente `ReviewStateStore` :
+The state lives in a single `shared_preferences` key, `kito_app_review.v1`. To use your app's own storage, implement `ReviewStateStore`:
 
 ```dart
 await KitoAppReview.instance.init(store: MyReviewStateStore());
 ```
 
-Un état illisible est remplacé par un état vide, avec un événement `ReviewErrorOccurred`.
+An unreadable state is replaced by an empty one, with a `ReviewErrorOccurred` event.
 
-## Tester ton app
+## Testing your app
 
-`package:kito_app_review/testing.dart` fournit un faux Play Store, un stockage en mémoire et une horloge que tu fais avancer.
+`package:kito_app_review/testing.dart` provides a fake Play Store, an in-memory store and a clock that you move forward.
 
 ```dart
 final engine = FakeReviewEngine();
@@ -193,31 +193,31 @@ clock.advance(const Duration(days: 30));
 expect(await review.requestIfEligible(), isA<ReviewNotEligible>());
 ```
 
-Le mode debug signale tout appel à `requestIfEligible()` moins d'une seconde après un tap. Si ton test de widget simule une tâche lancée par un tap, comme un export, fais avancer `clock` de la durée de cette tâche, comme le ferait le temps réel.
+Debug mode reports any call to `requestIfEligible()` less than a second after a tap. If your widget test simulates a task started by a tap, such as an export, advance `clock` by that task's duration, as real time would.
 
-## Tester la carte sur un vrai téléphone
+## Testing the card on a real phone
 
-La carte ne s'affiche que pour une app installée par Google Play.
+The card can only appear for an app installed from Google Play.
 
-| Installation | Carte | Envoi de l'avis | Quota de Google |
+| Install channel | Card | Review submission | Google's quota |
 | --- | --- | --- | --- |
-| `flutter run` ou `adb` | non | non | sans objet |
-| Partage interne d'app | oui | non, le bouton d'envoi est désactivé | recommandé par Google pour l'éviter |
-| Piste de test interne | oui | pas de blocage annoncé | non appliqué |
-| Production | selon Google | oui, avis public | appliqué, valeur non publiée |
+| `flutter run` or `adb` | no | no | not applicable |
+| Internal app sharing | yes | no, the submit button is disabled | Google recommends this channel to avoid it |
+| Internal test track | yes | no documented block | not enforced |
+| Production | up to Google | yes, as a public review | enforced, value not published |
 
-1. Rends l'app disponible au moins sur la piste de test interne de la Play Console.
-2. Installe-la depuis le Play Store, par cette piste ou par le partage interne d'app.
-3. Atteins un moment où les règles sont remplies : `checkEligibility()` et `forceEligible` aident en debug.
+1. Make the app available on at least the internal test track of the Play Console.
+2. Install it from the Play Store, through that track or through internal app sharing.
+3. Reach a point where the rules are met: `checkEligibility()` and `forceEligible` help in debug.
 
-Si la carte n'apparaît pas, vérifie d'abord ces points : le compte a-t-il déjà noté l'app ? Est-ce le compte principal du téléphone ? L'app est-elle dans sa bibliothèque Google Play ? Le guide complet, [doc/TESTING.md](doc/TESTING.md), donne les étapes et les autres causes.
+If the card does not appear, check these first: has this account already reviewed the app? Is it the phone's primary account? Is the app in that account's Google Play library? The full guide, [doc/TESTING.md](doc/TESTING.md), gives the steps and the other causes.
 
-## Limites
+## Limitations
 
-- Google ne dit ni si la carte s'est affichée, ni si l'utilisateur a noté.
-- Google limite le nombre d'affichages par utilisateur, sans publier ce quota.
-- Seul Google Play est pris en charge, sur Android.
+- Google tells neither whether the card appeared nor whether the user left a rating.
+- Google limits how often each user sees the card, and does not publish that quota.
+- Only Google Play is supported, on Android.
 
-## Licence
+## License
 
 [MIT](LICENSE)

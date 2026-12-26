@@ -1,115 +1,115 @@
-# Tester la carte de notation sur un vrai téléphone
+# Testing the review card on a real phone
 
-La carte ne s'affiche que pour une app installée par Google Play. Ce guide utilise l'app d'exemple, `com.kito.kito_app_review_example`.
+The card can only appear for an app installed from Google Play. This guide uses the example app, `com.kito.kito_app_review_example`.
 
-Sources : [Test in-app reviews](https://developer.android.com/guide/playcore/in-app-review/test), [quotas](https://developer.android.com/guide/playcore/in-app-review#quotas), [partage interne d'app](https://support.google.com/googleplay/android-developer/answer/9844679).
+Sources: [Test in-app reviews](https://developer.android.com/guide/playcore/in-app-review/test), [quotas](https://developer.android.com/guide/playcore/in-app-review#quotas), [internal app sharing](https://support.google.com/googleplay/android-developer/answer/9844679).
 
-## Ce que permet chaque canal
+## What each channel allows
 
-| Installation | `isAvailable` | Carte | Envoi de l'avis | Quota |
+| Install channel | `isAvailable` | Card | Review submission | Quota |
 | --- | --- | --- | --- | --- |
-| `flutter run` ou `adb` | `false` | non prévue | non | sans objet |
-| Partage interne d'app | `true` | oui | **non**, le bouton d'envoi est désactivé | recommandé par Google pour l'éviter |
-| Piste de test interne | `true` | oui | pas de blocage annoncé par Google | non appliqué |
-| Production | `true` | selon Google | oui, avis public | appliqué, valeur non publiée |
+| `flutter run` or `adb` | `false` | not expected | no | not applicable |
+| Internal app sharing | `true` | yes | **no**, the submit button is disabled | Google recommends this channel to avoid it |
+| Internal test track | `true` | yes | no block documented by Google | not enforced |
+| Production | `true` | up to Google | yes, as a public review | enforced, value not published |
 
-## 1. Préparer la Play Console (une seule fois)
+## 1. Set up the Play Console (once)
 
-Google demande que l'`applicationId` soit disponible **au moins sur la piste de test interne**, même pour tester avec le partage interne d'app.
+Google requires the `applicationId` to be available **at least on the internal test track**, even to test through internal app sharing.
 
-1. Créer l'app dans la Play Console.
-2. Créer une clé d'upload. La Play Console refuse sur ses pistes un build signé avec la clé de debug. `keytool` est fourni avec Android Studio :
+1. Create the app in the Play Console.
+2. Create an upload key. The Play Console refuses, on its tracks, a build signed with the debug key. `keytool` ships with Android Studio:
 
    ```powershell
    & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkey -v -keystore "$env:USERPROFILE\kito-upload.jks" -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
    ```
 
-3. Créer `example/android/key.properties`. Ce fichier et la clé sont ignorés par git : ne jamais les publier.
+3. Create `example/android/key.properties`. Git ignores this file and the key: never publish them.
 
    ```properties
-   storePassword=<mot de passe>
-   keyPassword=<mot de passe>
+   storePassword=<password>
+   keyPassword=<password>
    keyAlias=upload
-   storeFile=C:\\Users\\<utilisateur>\\kito-upload.jks
+   storeFile=C:\\Users\\<user>\\kito-upload.jks
    ```
 
-4. Produire le build (étape 2) et l'envoyer dans **Tester et publier > Tests > Tests internes**.
-5. Ajouter son compte Google à la liste des testeurs, ouvrir le lien d'inscription, puis installer l'app une fois depuis le Play Store. Elle entre ainsi dans la bibliothèque Google Play du compte.
+4. Build the app (step 2) and upload it to **Test and release > Testing > Internal testing**.
+5. Add your Google account to the testers list, open the opt-in link, then install the app once from the Play Store. This puts it in the account's Google Play library.
 
-## 2. Produire le build
+## 2. Build the app
 
-Depuis `example/` :
+From `example/`:
 
 ```powershell
 flutter build appbundle --release --build-number=1
 ```
 
-Le fichier est `example/build/app/outputs/bundle/release/app-release.aab`.
+The file is `example/build/app/outputs/bundle/release/app-release.aab`.
 
-| | Piste de test interne | Partage interne d'app |
+| | Internal test track | Internal app sharing |
 | --- | --- | --- |
-| Format | AAB | AAB ou APK |
-| Mode | release | release ou debug |
-| Signature | clé d'upload | n'importe laquelle, Google signe à nouveau |
-| `--build-number` | plus grand à chaque envoi | peut être réutilisé |
+| Format | AAB | AAB or APK |
+| Mode | release | release or debug |
+| Signing | upload key | any key, Google signs it again |
+| `--build-number` | higher on each upload | can be reused |
 
-Sans `key.properties`, le build release est signé avec la clé de debug. Cela suffit pour le partage interne.
+Without `key.properties`, the release build is signed with the debug key. That is enough for internal app sharing.
 
-## 3. Partager et installer
+## 3. Share and install
 
-1. Sur le téléphone, activer le partage interne : Play Store > **Paramètres** > **À propos**, toucher 7 fois la version du Play Store, puis activer **Partage interne d'app**.
-2. Envoyer l'AAB sur la [page de partage interne](https://play.google.com/console/internal-app-sharing) et copier le lien. Il expire après 60 jours et sert à 100 personnes au plus.
-3. Désinstaller toute version installée par câble : sa signature est différente.
+1. On the phone, turn on internal app sharing: Play Store > **Settings** > **About**, tap the Play Store version 7 times, then turn on **Internal app sharing**.
+2. Upload the AAB on the [internal sharing page](https://play.google.com/console/internal-app-sharing) and copy the link. It expires after 60 days and works for at most 100 people.
+3. Uninstall any version installed by cable: its signature is different.
 
    ```powershell
    adb uninstall com.kito.kito_app_review_example
    ```
 
-4. Ouvrir le lien sur le téléphone et installer l'app depuis le Play Store.
+4. Open the link on the phone and install the app from the Play Store.
 
-## 4. Ce qu'on doit observer
+## 4. What you should see
 
-L'app s'ouvre sur la démo. Ses règles sont raccourcies pour le test : 2 lancements, 2 exports réussis, aucun délai depuis l'installation.
+The app opens on the demo. Its rules are shortened for testing: 2 launches, 2 successful exports, no delay since install.
 
-| Action | Attendu |
+| Action | Expected |
 | --- | --- |
-| Ouvrir l'app, la fermer complètement, la rouvrir | le panneau de debug compte 2 lancements |
-| « Exporter une photo », deux fois | après le 2ᵉ export, la carte de notation apparaît ; le journal indique « demande envoyée au Play Store » |
-| Exporter une 3ᵉ fois | aucune carte ; le journal indique pourquoi la demande est refusée |
-| « Noter l'app » | le Play Store s'ouvre sur `com.kito.kito_app_review_example` |
-| « Tout réinitialiser » | tout repart de zéro, pour refaire le test |
+| Open the app, close it completely, open it again | the debug panel counts 2 launches |
+| "Export a photo", twice | after the 2nd export, the review card appears; the log says "request sent to the Play Store" |
+| Export a 3rd time | no card; the log says why the request is refused |
+| "Rate the app" | the Play Store opens on `com.kito.kito_app_review_example` |
+| "Reset everything" | everything starts again from zero, to run the test again |
 
-L'icône en forme de clé, en haut à droite, ouvre l'écran « Diagnostic natif ». Il appelle le Play Store directement, sans aucune règle :
+The wrench icon, top right, opens the "Native diagnostics" screen. It calls the Play Store directly, without any rule:
 
-| Action | Attendu |
+| Action | Expected |
 | --- | --- |
-| Ouvrir l'écran | `isAvailable` = `true`, `installerPackage` = `com.android.vending` |
-| « Lancer le flux natif (diagnostic) » | la carte de notation apparaît ; le journal affiche « flux terminé » une fois qu'elle est fermée |
-| « Ouvrir la fiche Play Store » | le Play Store s'ouvre sur `com.kito.kito_app_review_example` |
+| Open the screen | `isAvailable` = `true`, `installerPackage` = `com.android.vending` |
+| "Run the native flow (diagnostics)" | the review card appears; the log shows "flow finished" once it is closed |
+| "Open the Play Store listing" | the Play Store opens on `com.kito.kito_app_review_example` |
 
-### Ce qui est normal
+### What is normal
 
-- **Impossible d'envoyer l'avis** avec le partage interne : Google désactive le bouton.
-- **Fiche « introuvable »** tant que l'app n'est pas publiée, ou si le compte n'est pas testeur. L'important est que le Play Store s'ouvre sur le bon identifiant.
-- **« flux terminé » sans carte.** Google ne dit jamais si la carte s'est affichée.
+- **The review cannot be submitted** with internal app sharing: Google disables the button.
+- **Listing "not found"** as long as the app is not published, or if the account is not a tester. What matters is that the Play Store opens on the right ID.
+- **"flow finished" without a card.** Google never tells whether the card appeared.
 
-### La carte n'apparaît pas
+### The card does not appear
 
-Le quota limite le nombre d'affichages par utilisateur. Google ne publie pas sa valeur et peut la changer. Il n'est pas appliqué sur la piste de test interne. Vérifier donc d'abord les autres causes données par Google :
+The quota limits how often each user sees the card. Google does not publish its value and may change it. It is not enforced on the internal test track. So check Google's other causes first:
 
-1. L'`applicationId` n'est pas disponible sur la piste de test interne.
-2. L'app n'est pas dans la bibliothèque Google Play du compte : l'installer une fois depuis le Play Store.
-3. Le compte choisi dans le Play Store n'est pas le compte principal du téléphone.
-4. Le compte a déjà noté l'app : supprimer l'avis dans le Play Store.
-5. Le compte est protégé (compte d'entreprise, par exemple) : utiliser un compte Gmail.
-6. Le Play Store ou les services Google Play ont été installés à la main.
+1. The `applicationId` is not available on the internal test track.
+2. The app is not in the account's Google Play library: install it once from the Play Store.
+3. The account selected in the Play Store is not the phone's primary account.
+4. The account has already reviewed the app: delete the review in the Play Store.
+5. The account is restricted (a work account, for example): use a Gmail account.
+6. The Play Store or Google Play services were sideloaded.
 
-## Pourquoi `isAvailable` vaut `false` avec `flutter run`
+## Why `isAvailable` is `false` with `flutter run`
 
-`flutter run` installe l'app par câble. Le Play Store n'est donc pas sa source d'installation, et `installerPackage` n'est pas `com.android.vending`. Or `isAvailable` exige que le Play Store soit présent **et** qu'il ait installé l'app. C'est le comportement attendu, pas une panne.
+`flutter run` installs the app by cable. The Play Store is therefore not its install source, and `installerPackage` is not `com.android.vending`. Yet `isAvailable` requires the Play Store to be present **and** to have installed the app. This is expected behavior, not a failure.
 
-Dans la démo, le journal affiche alors « demande impossible : app non installée par le Play Store » quand les règles sont remplies.
+In the demo, the log then shows "request not possible: app not installed by the Play Store" once the rules are met.
 
-Dans l'écran de diagnostic, « Lancer le flux natif » répond quand même « flux terminé », sans carte ni erreur (constaté sur un Pixel 6 sous Android 17). Une réponse sans erreur ne prouve donc rien : c'est `isAvailable` qui dit si la carte peut s'afficher.
+On the diagnostics screen, "Run the native flow" still answers "flow finished", with no card and no error (observed on a Pixel 6 running Android 17). An answer without an error therefore proves nothing: `isAvailable` is what tells whether the card can appear.
 
-Les boutons restent utilisables : « Ouvrir la fiche Play Store » ouvre le Play Store, qui affiche « Élément introuvable » tant que l'app n'est pas publiée.
+The buttons still work: "Open the Play Store listing" opens the Play Store, which shows "Item not found" as long as the app is not published.

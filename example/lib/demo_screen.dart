@@ -73,7 +73,7 @@ class _DemoScreenState extends State<DemoScreen> {
         title: const Text('kito_app_review'),
         actions: [
           IconButton(
-            tooltip: 'Diagnostic natif',
+            tooltip: 'Native diagnostics',
             icon: const Icon(Icons.build_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const DiagnosticScreen()),
@@ -86,34 +86,34 @@ class _DemoScreenState extends State<DemoScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             _Section(
-              title: 'Ton app',
+              title: 'Your app',
               children: [
                 const Text(
-                  'Chaque export réussi compte comme un moment positif. À la '
-                  "fin de l'export, l'app demande une note si les règles le "
-                  'permettent.',
+                  'Each successful export counts as a positive moment. When '
+                  'the export ends, the app asks for a rating if the rules '
+                  'allow it.',
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _exporting ? null : _export,
-                  child: const Text('Exporter une photo'),
+                  child: const Text('Export a photo'),
                 ),
                 if (_exporting) ...[
                   const SizedBox(height: 8),
                   const LinearProgressIndicator(),
                 ] else if (_exports > 0) ...[
                   const SizedBox(height: 8),
-                  Text('Photos exportées : $_exports'),
+                  Text('Photos exported: $_exports'),
                 ],
                 const SizedBox(height: 16),
                 const Text(
-                  'Un bouton « Noter l’app » ouvre la fiche du Play Store. Il '
-                  'ne lance jamais la carte de notation.',
+                  'A "Rate the app" button opens the Play Store listing. It '
+                  'never launches the review card.',
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: _review.openStoreListing,
-                  child: const Text('Noter l’app'),
+                  child: const Text('Rate the app'),
                 ),
               ],
             ),
@@ -144,27 +144,24 @@ class _DebugPanel extends StatelessWidget {
     final state = review.state;
     final eligibility = review.checkEligibility();
     return _Section(
-      title: 'Panneau de debug',
+      title: 'Debug panel',
       children: [
         Text(
           eligibility.isEligible
-              ? 'Éligible : la prochaine demande partira.'
-              : 'Pas éligible :',
+              ? 'Eligible: the next request will go out.'
+              : 'Not eligible:',
           style: Theme.of(context).textTheme.titleSmall,
         ),
         for (final reason in eligibility.reasons)
           Text('• ${describeReason(reason)}'),
         const SizedBox(height: 8),
-        _Value('Lancements', state.launchCount),
-        _Value(
-          'Événements depuis la dernière demande',
-          state.significantEvents,
-        ),
-        _Value('Première ouverture', _date(state.firstSeenAt)),
-        _Value('Dernière demande', _date(state.lastRequestAt)),
-        _Value('Demandes au total', state.totalRequests),
-        _Value('Demandes par version', _versions(state.requestsByVersion)),
-        _Value('Suspendu jusqu’au', _date(state.suppressedUntil)),
+        _Value('Launches', state.launchCount),
+        _Value('Events since the last request', state.significantEvents),
+        _Value('First opened', _date(state.firstSeenAt)),
+        _Value('Last request', _date(state.lastRequestAt)),
+        _Value('Total requests', state.totalRequests),
+        _Value('Requests per version', _versions(state.requestsByVersion)),
+        _Value('Paused until', _date(state.suppressedUntil)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -175,27 +172,27 @@ class _DebugPanel extends StatelessWidget {
                 review.logEvent('debug');
                 onChanged();
               },
-              child: const Text('Ajouter un événement'),
+              child: const Text('Add an event'),
             ),
             OutlinedButton(
               onPressed: () {
                 review.suppressFor(const Duration(days: 1));
                 onChanged();
               },
-              child: const Text('Suspendre 1 jour'),
+              child: const Text('Pause for 1 day'),
             ),
             OutlinedButton(
               onPressed: () async {
                 await review.reset();
                 onChanged();
               },
-              child: const Text('Tout réinitialiser'),
+              child: const Text('Reset everything'),
             ),
           ],
         ),
         const SizedBox(height: 16),
-        Text('Journal', style: Theme.of(context).textTheme.titleSmall),
-        if (log.isEmpty) const Text('Aucun événement pour l’instant.'),
+        Text('Log', style: Theme.of(context).textTheme.titleSmall),
+        if (log.isEmpty) const Text('No events yet.'),
         for (final line in log)
           Padding(padding: const EdgeInsets.only(top: 4), child: Text(line)),
       ],
@@ -207,45 +204,45 @@ class _DebugPanel extends StatelessWidget {
 
   static String? _versions(Map<String, int> requests) => requests.isEmpty
       ? null
-      : [for (final MapEntry(:key, :value) in requests.entries) '$key : $value']
+      : [for (final MapEntry(:key, :value) in requests.entries) '$key: $value']
             .join(', ');
 }
 
 /// Describes a refusal reason for the debug panel.
 String describeReason(IneligibilityReason reason) => switch (reason) {
-  IneligibilityReason.notInitialized => '`init()` n’a pas été appelé',
-  IneligibilityReason.suppressed => 'demandes suspendues',
+  IneligibilityReason.notInitialized => '`init()` was not called',
+  IneligibilityReason.suppressed => 'requests paused',
   IneligibilityReason.alreadyRequestedThisSession =>
-    'déjà une demande dans cette session',
-  IneligibilityReason.tooFewLaunches => 'pas assez de lancements',
-  IneligibilityReason.tooFewDaysSinceInstall => 'installée trop récemment',
+    'already one request in this session',
+  IneligibilityReason.tooFewLaunches => 'not enough launches',
+  IneligibilityReason.tooFewDaysSinceInstall => 'installed too recently',
   IneligibilityReason.tooFewSignificantEvents =>
-    'pas assez d’événements significatifs',
-  IneligibilityReason.cooldownActive => 'dernière demande trop récente',
-  IneligibilityReason.versionCapReached => 'plafond atteint pour cette version',
-  IneligibilityReason.totalCapReached => 'plafond total atteint',
+    'not enough significant events',
+  IneligibilityReason.cooldownActive => 'last request too recent',
+  IneligibilityReason.versionCapReached => 'cap reached for this version',
+  IneligibilityReason.totalCapReached => 'total cap reached',
 };
 
 /// Describes an event for the log of the debug panel.
 String describeEvent(ReviewEvent event) => switch (event) {
-  ReviewLaunchCounted(:final launchCount) => 'lancement n° $launchCount',
+  ReviewLaunchCounted(:final launchCount) => 'launch #$launchCount',
   ReviewSignificantEventLogged(:final name, :final count) =>
-    'événement « ${name ?? 'sans nom'} » ($count depuis la dernière demande)',
+    'event "${name ?? 'unnamed'}" ($count since the last request)',
   ReviewRequestSent() =>
-    'demande envoyée au Play Store (affichage de la carte inconnu)',
+    'request sent to the Play Store (card display unknown)',
   ReviewRequestRefused(:final reasons) =>
-    'demande refusée : ${reasons.map(describeReason).join(', ')}',
+    'request refused: ${reasons.map(describeReason).join(', ')}',
   ReviewRequestUnavailable(:final reason) =>
-    'demande impossible : ${describeUnavailable(reason)}',
-  ReviewErrorOccurred(:final error) => 'erreur : $error',
+    'request not possible: ${describeUnavailable(reason)}',
+  ReviewErrorOccurred(:final error) => 'error: $error',
 };
 
 /// Describes why the device does not allow a request.
 String describeUnavailable(ReviewUnavailableReason reason) => switch (reason) {
-  ReviewUnavailableReason.noStore => 'Play Store absent',
+  ReviewUnavailableReason.noStore => 'no Play Store',
   ReviewUnavailableReason.notInstalledFromStore =>
-    'app non installée par le Play Store',
-  ReviewUnavailableReason.noActivity => 'aucun écran visible',
+    'app not installed by the Play Store',
+  ReviewUnavailableReason.noActivity => 'no visible screen',
 };
 
 class _Section extends StatelessWidget {
