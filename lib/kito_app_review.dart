@@ -1,5 +1,23 @@
-/// Shows the store review prompt at the right moment, with configurable rules
-/// and strict store policy compliance.
+/// Shows the Google Play review card at the right moment, with configurable
+/// rules and strict store policy compliance.
+///
+/// Three calls are enough. The plugin decides alone whether it is time to ask:
+///
+/// ```dart
+/// // At startup.
+/// await KitoAppReview.instance.init();
+///
+/// // After something went well for the user.
+/// KitoAppReview.instance.logEvent('export_success');
+///
+/// // At a quiet point of the user journey, never from a button.
+/// await KitoAppReview.instance.requestIfEligible();
+/// ```
+///
+/// A "Rate the app" button calls `KitoAppReview.instance.openStoreListing()`
+/// instead.
+/// The store never tells whether the card was shown or whether the user left a
+/// review, so no result claims it.
 library;
 
 export 'src/clock.dart';

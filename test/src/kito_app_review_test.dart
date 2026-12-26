@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_app_review/kito_app_review.dart';
 import 'package:kito_app_review/testing.dart';
 
-import '../helpers/fakes.dart';
-
 void main() {
   final today = DateTime.utc(2026, 6, 15);
 
@@ -19,8 +17,8 @@ void main() {
   );
 
   late FakeReviewEngine engine;
-  late MemoryStore store;
-  late FakeClock clock;
+  late MemoryReviewStateStore store;
+  late FakeReviewClock clock;
   late KitoAppReview review;
   late List<ReviewEvent> events;
 
@@ -33,8 +31,8 @@ void main() {
 
   setUp(() {
     engine = FakeReviewEngine();
-    store = MemoryStore(almostEligible);
-    clock = FakeClock(today);
+    store = MemoryReviewStateStore(almostEligible);
+    clock = FakeReviewClock(today);
     create();
   });
 

@@ -1,6 +1,6 @@
 name: kito_app_review
 description: "Show the Google Play in-app review prompt at the right moment, with configurable rules and strict Play Store policy compliance."
-version: 0.0.1
+version: 0.1.0
 homepage: https://github.com/ValereCode/kito_app_review
 repository: https://github.com/ValereCode/kito_app_review
 issue_tracker: https://github.com/ValereCode/kito_app_review/issues

@@ -69,6 +69,18 @@ Sans `key.properties`, le build release est signé avec la clé de debug. Cela s
 
 ## 4. Ce qu'on doit observer
 
+L'app s'ouvre sur la démo. Ses règles sont raccourcies pour le test : 2 lancements, 2 exports réussis, aucun délai depuis l'installation.
+
+| Action | Attendu |
+| --- | --- |
+| Ouvrir l'app, la fermer complètement, la rouvrir | le panneau de debug compte 2 lancements |
+| « Exporter une photo », deux fois | après le 2ᵉ export, la carte de notation apparaît ; le journal indique « demande envoyée au Play Store » |
+| Exporter une 3ᵉ fois | aucune carte ; le journal indique pourquoi la demande est refusée |
+| « Noter l'app » | le Play Store s'ouvre sur `com.kito.kito_app_review_example` |
+| « Tout réinitialiser » | tout repart de zéro, pour refaire le test |
+
+L'icône en forme de clé, en haut à droite, ouvre l'écran « Diagnostic natif ». Il appelle le Play Store directement, sans aucune règle :
+
 | Action | Attendu |
 | --- | --- |
 | Ouvrir l'écran | `isAvailable` = `true`, `installerPackage` = `com.android.vending` |
@@ -96,6 +108,8 @@ Le quota limite le nombre d'affichages par utilisateur. Google ne publie pas sa 
 
 `flutter run` installe l'app par câble. Le Play Store n'est donc pas sa source d'installation, et `installerPackage` n'est pas `com.android.vending`. Or `isAvailable` exige que le Play Store soit présent **et** qu'il ait installé l'app. C'est le comportement attendu, pas une panne.
 
-Dans ce cas, « Lancer le flux natif » répond quand même « flux terminé », sans carte ni erreur (constaté sur un Pixel 6 sous Android 17). Une réponse sans erreur ne prouve donc rien : c'est `isAvailable` qui dit si la carte peut s'afficher.
+Dans la démo, le journal affiche alors « demande impossible : app non installée par le Play Store » quand les règles sont remplies.
+
+Dans l'écran de diagnostic, « Lancer le flux natif » répond quand même « flux terminé », sans carte ni erreur (constaté sur un Pixel 6 sous Android 17). Une réponse sans erreur ne prouve donc rien : c'est `isAvailable` qui dit si la carte peut s'afficher.
 
 Les boutons restent utilisables : « Ouvrir la fiche Play Store » ouvre le Play Store, qui affiche « Élément introuvable » tant que l'app n'est pas publiée.

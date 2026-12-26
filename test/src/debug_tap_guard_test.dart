@@ -3,17 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kito_app_review/kito_app_review.dart';
 import 'package:kito_app_review/testing.dart';
 
-import '../helpers/fakes.dart';
-
 void main() {
-  late FakeClock clock;
+  late FakeReviewClock clock;
   late KitoAppReview review;
 
   Future<void> pumpApp(WidgetTester tester, {VoidCallback? onTap}) async {
-    clock = FakeClock(DateTime.utc(2026));
+    clock = FakeReviewClock(DateTime.utc(2026));
     review = KitoAppReview.forTesting();
     await review.init(
-      store: MemoryStore(),
+      store: MemoryReviewStateStore(),
       engine: FakeReviewEngine(),
       clock: clock,
     );
